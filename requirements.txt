@@ -1,0 +1,5 @@
+# Dependências previstas; versões serão fixadas após testes.
+google-cloud-bigquery
+pyarrow
+duckdb
+pandas
