@@ -2,7 +2,7 @@
 
 Projeto de portfólio de Engenharia de Dados, Análise de Dados e Business Intelligence sobre o emprego formal brasileiro.
 
-**Status:** planejamento e configuração inicial. Nenhum indicador foi calculado ainda.
+**Status:** piloto Bronze de janeiro de 2022 extraído e validado com DuckDB.
 
 ## Objetivo
 
@@ -15,7 +15,7 @@ Construir um pipeline reproduzível, desde a extração de dados públicos até 
 - Como evolui o salário médio nominal de admissão por UF e setor?
 
 **Fonte:** [Base dos Dados](https://basedosdados.org/) — Novo CAGED (MTE).  
-**Recorte proposto:** janeiro de 2022 a dezembro de 2025, sujeito à confirmação de cobertura e custo das consultas. A extração começará com um mês de teste.
+**Recorte proposto:** janeiro de 2022 a dezembro de 2025, sujeito à confirmação de cobertura e custo das consultas. Janeiro de 2022 é a única competência extraída e validada.
 
 ## Arquitetura
 
@@ -40,14 +40,84 @@ BigQuery · SQL · Python · DuckDB · Parquet · Power BI · Git/GitHub
 - [x] Definir tema, fonte e arquitetura.
 - [x] Criar repositório e documentação inicial.
 - [ ] Validar documentação, cobertura e configuração de acesso ao BigQuery.
-- [ ] Implementar camada Bronze.
+- [x] Implementar a Bronze e validar o piloto de janeiro de 2022.
 - [ ] Implementar camada Silver.
 - [ ] Implementar camada Gold e reconciliar os indicadores.
 - [ ] Automatizar e testar o pipeline.
 - [ ] Construir e publicar o dashboard.
 
-## Limitações e cuidados
+## Metodologia da Bronze
 
-O Novo CAGED mede movimentações do emprego formal, não desemprego ou o mercado de trabalho inteiro. O salário nominal não mede ganho real. Os resultados deverão respeitar as regras oficiais de ajustes e exclusões e ser comparados a publicações de referência da mesma versão.
+1. **Seleção da competência.** As consultas parametrizadas em `sql/` leem o Novo CAGED no BigQuery. `microdados_movimentacao` usa `ano` e `mes`. `microdados_movimentacao_fora_prazo` e `microdados_movimentacao_excluida` usam `ano_competencia_movimentacao` e `mes_competencia_movimentacao`. A consulta de excluídas também mantém o ano e o mês de declaração. [Catálogo do CAGED na Base dos Dados](https://basedosdados.org/dataset/562b56a3-0b01-4735-a049-eeac5681f056)
+2. **Extração e gravação.** O script faz dry run das consultas pendentes e envia cada consulta de extração com um teto em bytes. O Python lê os resultados em páginas pela API e o PyArrow grava Parquet com compressão Zstandard, usando o esquema retornado pelo BigQuery. Os tipos, códigos, nulos e registros repetidos da fonte são preservados.
+3. **Validação e publicação local.** O script confere o esquema do Parquet com o BigQuery e usa DuckDB para verificar a competência e a contagem de linhas. Cada tabela gera `bronze/<tabela>/2022/01/dados.parquet` e um `metadados.json` com origem, horário UTC, esquema, linhas, tamanho local, identificação do job e estatísticas disponíveis. A pasta definitiva só recebe os arquivos após a validação. A reexecução confere e reutiliza as partições concluídas.
 
-Credenciais, bases volumosas e arquivos locais de dados não serão versionados. A execução e as instruções de reprodução serão documentadas à medida que as etapas forem implementadas.
+## Executar a camada Bronze
+
+### 1. Preparar Python e autenticação
+
+No Prompt de Comando (CMD), a partir da pasta do repositório, crie o ambiente virtual com Python 3.14 de 64 bits e instale as dependências. Se `python` abrir a Microsoft Store, use o caminho do Python já instalado no lugar desse comando.
+
+```bat
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Use a conta que tem acesso ao Sandbox do projeto `mercado-de-trabalho-brasileiro`. A biblioteca detecta as Application Default Credentials (ADC) do Google Cloud. Para manter as credenciais locais isoladas, defina `CLOUDSDK_CONFIG` neste terminal. Repita a definição da variável ao abrir outro terminal. Se ainda precisar instalar o CLI, siga a instalação oficial. [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk) · [Configuração de ADC](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment)
+
+```bat
+set "CLOUDSDK_CONFIG=%CD%\.gcloud-config"
+set "GOOGLE_CLOUD_PROJECT=mercado-de-trabalho-brasileiro"
+gcloud auth application-default login --project mercado-de-trabalho-brasileiro
+```
+
+Na instalação portátil deste ambiente, substitua `gcloud` por `.\.gcloud-sdk\google-cloud-sdk\bin\gcloud.cmd`. O login abre o navegador. Se o CLI não associar automaticamente o projeto de cota, use `gcloud auth application-default set-quota-project mercado-de-trabalho-brasileiro`. Essa associação indica qual projeto fornece a cota. Execute o piloto com faturamento desativado no Sandbox. [Projeto de cota](https://docs.cloud.google.com/docs/quotas/set-quota-project) · [BigQuery Sandbox](https://docs.cloud.google.com/bigquery/docs/sandbox)
+
+Para reproduzir o piloto em outro Sandbox, substitua o ID do projeto nos comandos e na constante `PROJECT` de `scripts/extrair_bronze.py`.
+
+### 2. Estimar e extrair a competência
+
+```bat
+.\.venv\Scripts\python.exe scripts\extrair_bronze.py --ano 2022 --mes 1 --dry-run
+.\.venv\Scripts\python.exe scripts\extrair_bronze.py --ano 2022 --mes 1
+```
+
+O primeiro comando valida as três consultas e mostra as estimativas disponíveis. O segundo extrai as partições pendentes após verificar o teto configurado. O padrão é de 10 GiB por consulta. No fluxo regular, use `--max-bytes-billed` para informar outro teto em bytes e considere a cota mensal compartilhada com as demais consultas do projeto. Se faltar uma estimativa utilizável ou se ela exceder o teto, o fluxo regular interrompe a extração. O BigQuery aplica `maximum_bytes_billed` ao job efetivo. Para especificar a região, use `--localizacao`. [Estimativas e limites do BigQuery](https://docs.cloud.google.com/bigquery/docs/best-practices-costs)
+
+A execução abaixo foi usada no piloto. Ela exige autorização explícita e só aceita a ausência de estimativa quando o BigQuery confirma que aplicou segurança em nível de linha. Antes de extrair, o script verifica pela API do Cloud Billing que o faturamento do projeto está desativado. Essa exceção exige exatamente 10 GiB em cada consulta. Se o BigQuery rejeitar o limite ou exigir faturamento, a execução é interrompida. [Estatísticas de consultas com segurança por linha](https://docs.cloud.google.com/bigquery/docs/best-practices-row-level-security) · [Verificação de faturamento](https://docs.cloud.google.com/billing/docs/how-to/verify-billing-enabled)
+
+```bat
+.\.venv\Scripts\python.exe scripts\extrair_bronze.py --ano 2022 --mes 1 --max-bytes-billed 10737418240 --autorizar-sem-estimativa
+```
+
+### 3. Validar os Parquets
+
+```bat
+.\.venv\Scripts\python.exe scripts\extrair_bronze.py --validar
+```
+
+O comando valida os arquivos locais sem consultar o BigQuery. Em movimentações, conta admissões com `saldo_movimentacao = 1`, conta desligamentos com `saldo_movimentacao = -1` e calcula o saldo pela soma da coluna. Também compara registros, CBOs nulos e UFs distintas com a referência preliminar. `COUNT(DISTINCT sigla_uf)` conta valores não nulos, e os nulos de UF aparecem em uma contagem separada.
+
+## Resultados dos testes
+
+Piloto executado em 8 de dezembro de 2026 para a competência de janeiro de 2022. O DuckDB confirmou a contagem e a competência das três partições.
+
+| Tabela | Registros | Tamanho do Parquet (bytes) |
+| --- | ---: | ---: |
+| Movimentações | 3.400.114 | 17.603.182 |
+| Fora do prazo | 143.698 | 764.223 |
+| Excluídas | 10.068 | 77.417 |
+| **Total de linhas gravadas** | **3.553.880** | **18.444.822** |
+
+Os seis valores de referência para a tabela de movimentações coincidiram com a validação local. Foram 3.400.114 registros, 1.777.646 admissões, 1.622.468 desligamentos, saldo de +155.178, zero CBOs nulos e 28 valores distintos de UF. O rótulo `UF não identificada` foi preservado em 21.417 registros. A coluna `sigla_uf` teve zero nulos.
+
+A validação local separada retornou as mesmas contagens e a reexecução reutilizou os três Parquets existentes. Em testes com respostas simuladas, a extração foi interrompida quando faltou a autorização, quando o faturamento desativado não pôde ser confirmado ou quando o limite foi rejeitado. O parâmetro da exceção também rejeitou um teto diferente de 10 GiB.
+
+## Limitações da Bronze
+
+- O piloto cobre uma única competência e reflete os registros retornados pela fonte na data da extração, conforme as políticas de acesso aplicadas pelo BigQuery.
+- Fora do prazo e exclusões permanecem em tabelas separadas. O total de linhas gravadas mede o volume da extração, e o saldo apresentado vem da tabela bruta de movimentações. A aplicação das regras de ajuste e a comparação com séries oficiais ajustadas pertencem à etapa Silver.
+- O BigQuery ocultou a estimativa, os bytes processados e os bytes faturados para as três consultas. Esses campos aparecem como `null` nos metadados. Os tamanhos apresentados na tabela medem os Parquets locais. [Estatísticas de consultas com segurança por linha](https://docs.cloud.google.com/bigquery/docs/best-practices-row-level-security)
+- O Novo CAGED descreve movimentações do emprego formal. Análises de poder de compra exigem deflacionar os salários nominais.
+
+Os Parquets, os metadados de extração, o ambiente virtual e as credenciais ADC ficam no ambiente local. O Git versiona o código, as consultas, a documentação e as dependências declaradas.
