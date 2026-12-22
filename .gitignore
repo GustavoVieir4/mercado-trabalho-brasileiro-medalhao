@@ -55,3 +55,7 @@ CAGED*.txt
 /microdados/
 /bronze/*
 !/bronze/.gitkeep
+/silver/*
+!/silver/.gitkeep
+/gold/*
+!/gold/.gitkeep

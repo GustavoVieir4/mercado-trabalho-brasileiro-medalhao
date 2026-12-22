@@ -2,7 +2,7 @@
 
 Projeto de portfólio de Engenharia de Dados, Análise de Dados e Business Intelligence sobre o emprego formal brasileiro.
 
-**Status:** piloto Bronze de janeiro de 2022 extraído e validado com DuckDB.
+**Status:** piloto Bronze e camada Silver de janeiro de 2022 implementados, validados com DuckDB e reconciliados com o MTE.
 
 ## Objetivo
 
@@ -41,7 +41,8 @@ BigQuery · SQL · Python · DuckDB · Parquet · Power BI · Git/GitHub
 - [x] Criar repositório e documentação inicial.
 - [ ] Validar documentação, cobertura e configuração de acesso ao BigQuery.
 - [x] Implementar a Bronze e validar o piloto de janeiro de 2022.
-- [ ] Implementar camada Silver.
+- [x] Implementar camada Silver e validar o piloto de janeiro de 2022.
+- [ ] Expandir Bronze/Silver para o período completo (2022–2025) após confirmar cobertura e cota.
 - [ ] Implementar camada Gold e reconciliar os indicadores.
 - [ ] Automatizar e testar o pipeline.
 - [ ] Construir e publicar o dashboard.
@@ -121,3 +122,35 @@ A validação local separada retornou as mesmas contagens e a reexecução reuti
 - O Novo CAGED descreve movimentações do emprego formal. Análises de poder de compra exigem deflacionar os salários nominais.
 
 Os Parquets, os metadados de extração, o ambiente virtual e as credenciais ADC ficam no ambiente local. O Git versiona o código, as consultas, a documentação e as dependências declaradas.
+
+## Metodologia da Silver
+
+A camada Silver lê os três Parquets locais da Bronze (`movimentacao`, `fora_prazo` e `excluida`) via DuckDB ([sql/silver_movimentacoes.sql](sql/silver_movimentacoes.sql)) e gera uma tabela analítica unificada por competência em `silver/movimentacoes/<ano>/<mes>/dados.parquet` com `metadados.json`, preservando 100% dos registros brutos sem deduplicação artificial.
+
+1. **Ajustes e exclusões do Novo CAGED.** Na Base dos Dados, `microdados_movimentacao_excluida` preserva o sinal original do evento excluído (`+1` admissão, `-1` desligamento). A Silver aplica `fator_ajuste = -1` nas exclusões e `+1` em movimentações no prazo e fora do prazo, criando `admissao_ajustada`, `desligamento_ajustado` e `saldo_ajustado` de modo que `SUM(admissao_ajustada) - SUM(desligamento_ajustado) = SUM(saldo_ajustado)`.
+2. **Janela oficial de 12 meses.** A coluna booleana `dentro_janela_12m` separa ajustes declarados até 12 meses após a competência de movimentação (padrão de fechamento da série ajustada do MTE) das exclusões tardias registradas depois dessa janela.
+3. **Padronização e tradução de domínios.** Códigos `cbo_2002` com 5 dígitos recebem preenchimento com zero à esquerda (`LPAD` para 6 dígitos). A consulta traduz `sigla_uf` (preservando `UF não identificada`), `cnae_2_secao` (incluindo os 5 Grandes Setores oficiais do MTE) e `tipo_movimentacao`.
+4. **Elegibilidade do salário de admissão.** Para evitar distorções por erros de preenchimento (havia registros de até R$ 13,3 bilhões na Bronze), a Silver mantém `salario_mensal` original para auditoria e cria `salario_admissao_valido` e `salario_admissao_elegivel` aplicando a faixa oficial do MTE: apenas admissões (`movimentacao` e `fora_prazo`) entre `0,3` e `150` salários mínimos vigentes na competência.
+
+### Executar e validar a camada Silver
+
+```bat
+.\.venv\Scripts\python.exe scripts\processar_silver.py --ano 2022 --mes 1
+.\.venv\Scripts\python.exe scripts\processar_silver.py --ano 2022 --mes 1 --validar
+```
+
+### Resultados do piloto Silver (janeiro de 2022)
+
+| Visão de reconciliação | Admissões | Desligamentos | Saldo |
+| --- | ---: | ---: | ---: |
+| Sem ajuste (somente `MOV`, divulgação original MTE) | 1.777.646 | 1.622.468 | +155.178 |
+| **Ajustado 12 meses (`MOV + FOR - EXC` até 2023/01, ref. MTE)** | **1.851.906** | **1.684.637** | **+167.269** |
+| Ajustado total (incluindo exclusões posteriores a 2023/01) | 1.850.587 | 1.683.157 | +167.430 |
+
+- **Integridade:** 3.553.880 linhas gravadas em `silver/movimentacoes/2022/01/dados.parquet` (24.929.194 bytes, ZSTD), idêntico à soma das três tabelas da Bronze. Zero códigos CBO fora de 6 dígitos, zero seções CNAE ou tipos de movimentação sem tradução e `UF não identificada` preservada (22.111 registros nas três origens).
+- **Salário médio de admissão elegível:** R$ 1.912,56 (mediana R$ 1.471,22 em 1.818.966 admissões válidas), corrigindo a distorção da média bruta sem filtro (R$ 4.560,19).
+
+### Limitações conhecidas da Silver
+
+- A projeção atual da Bronze não inclui `indicador_trabalho_intermitente`; por isso, o filtro salarial aplica a faixa oficial de 0,3 a 150 salários mínimos do MTE, mas ainda não exclui vínculos intermitentes.
+- A tradução nominal das ocupações (`cbo_2002`) e municípios (`id_municipio`) será integrada como tabelas auxiliares de dimensão a partir dos diretórios da Base dos Dados.
