@@ -1,10 +1,13 @@
 import argparse
 import json
 import logging
+import os
+import ssl
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
+import certifi
 import duckdb
 import google.auth
 import pyarrow as pa
@@ -47,6 +50,22 @@ ARROW_TYPES = {
     "BOOL": pa.bool_(),
 }
 LOG = logging.getLogger("bronze")
+
+
+def configure_windows_ca_bundle() -> None:
+    """Inclui certificados confiáveis do Windows (útil em redes corporativas com proxy HTTPS)."""
+    if os.name != "nt" or os.environ.get("REQUESTS_CA_BUNDLE"):
+        return
+    bundle_path = ROOT / ".gcloud-config" / "windows-ca-bundle.pem"
+    bundle_path.parent.mkdir(parents=True, exist_ok=True)
+    parts = [Path(certifi.where()).read_text(encoding="utf-8")]
+    for store in ("ROOT", "CA"):
+        for cert_bytes, encoding, _ in ssl.enum_certificates(store):
+            if encoding == "x509_asn":
+                parts.append(ssl.DER_cert_to_PEM_cert(cert_bytes))
+    bundle_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+    os.environ["REQUESTS_CA_BUNDLE"] = str(bundle_path)
+    os.environ["SSL_CERT_FILE"] = str(bundle_path)
 
 
 def iter_competences(start: tuple[int, int], end: tuple[int, int]) -> list[tuple[int, int]]:
@@ -215,11 +234,14 @@ def arrow_schema(bigquery_schema):
     return pa.schema(fields)
 
 
-def write_parquet(rows, destination):
+def write_parquet(rows, destination, label=""):
     schema = arrow_schema(rows.schema)
     row_count = 0
+    total_rows = rows.total_rows or 0
+    page_num = 0
     with pq.ParquetWriter(destination, schema, compression="zstd") as writer:
         for page in rows.pages:
+            page_num += 1
             values = [[] for field in schema]
             for row in page:
                 for column, value in zip(values, row.values(), strict=True):
@@ -228,6 +250,9 @@ def write_parquet(rows, destination):
                 batch = pa.RecordBatch.from_arrays(values, schema=schema)
                 writer.write_batch(batch)
                 row_count += batch.num_rows
+                if total_rows >= 500_000 and (page_num % 10 == 0 or row_count == total_rows):
+                    pct = (row_count / total_rows) * 100
+                    LOG.info("%s | progresso: %d / %d registros (%.1f%%)", label, row_count, total_rows, pct)
     if row_count != rows.total_rows:
         raise RuntimeError(f"BigQuery informou {rows.total_rows} linhas, mas foram gravadas {row_count}.")
     return row_count
@@ -322,7 +347,7 @@ def extract_partition(client, table, sql, estimate, target, ano, mes, args):
         if billed is not None and not 0 <= billed <= args.max_bytes_billed:
             raise RuntimeError(f"{table}: bytes faturados fora do intervalo permitido (job {job.job_id}).")
         LOG.info("%04d-%02d | %s | baixando %s registros em páginas", ano, mes, table, rows.total_rows)
-        row_count = write_parquet(rows, parquet)
+        row_count = write_parquet(rows, parquet, label=f"{ano:04d}-{mes:02d} | {table}")
         metadata = {
             "origem": f"{SOURCE_DATASET}.{table}",
             "competencia": {"ano": ano, "mes": mes},
@@ -452,6 +477,7 @@ def run(args):
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    configure_windows_ca_bundle()
     args = parse_args()
     try:
         run(args)

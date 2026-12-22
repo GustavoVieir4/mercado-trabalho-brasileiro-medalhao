@@ -161,14 +161,16 @@ def print_highlights(gold_dir: Path) -> None:
             f"FROM read_parquet('{(gold_dir / 'resumo_mensal' / 'dados.parquet').as_posix()}', hive_partitioning=False) ORDER BY 1"
         ).fetchall()
         top_ufs = con.execute(
-            f"SELECT sigla_uf, nome_uf, saldo, salario_medio_admissao "
+            f"SELECT sigla_uf, nome_uf, SUM(saldo) AS saldo, "
+            f"ROUND(SUM(soma_salario_admissao) / NULLIF(SUM(admissoes_salario_valido), 0), 2) AS sal_med "
             f"FROM read_parquet('{(gold_dir / 'uf_mensal' / 'dados.parquet').as_posix()}', hive_partitioning=False) "
-            f"ORDER BY saldo DESC LIMIT 5"
+            f"GROUP BY 1, 2 ORDER BY saldo DESC LIMIT 5"
         ).fetchall()
         top_cbos = con.execute(
-            f"SELECT cbo_2002, admissoes, saldo, salario_medio_admissao "
+            f"SELECT cbo_2002, ANY_VALUE(descricao_cbo) AS desc_cbo, SUM(admissoes) AS adm, SUM(saldo) AS saldo, "
+            f"ROUND(SUM(soma_salario_admissao) / NULLIF(SUM(admissoes_salario_valido), 0), 2) AS sal_med "
             f"FROM read_parquet('{(gold_dir / 'cbo_mensal' / 'dados.parquet').as_posix()}', hive_partitioning=False) "
-            f"ORDER BY admissoes DESC LIMIT 5"
+            f"GROUP BY 1 ORDER BY adm DESC LIMIT 5"
         ).fetchall()
     finally:
         con.close()
@@ -179,12 +181,12 @@ def print_highlights(gold_dir: Path) -> None:
             f"  - {r[0]}: adm={r[1]:,} | desl={r[2]:,} | saldo={r[3]:+,} | "
             f"salário médio=R$ {r[4]:,.2f} (mediana=R$ {r[5]:,.2f})"
         )
-    print("\nTop 5 UFs por saldo:")
+    print("\nTop 5 UFs por saldo acumulado:")
     for r in top_ufs:
         print(f"  - {r[0]} ({r[1]}): saldo={r[2]:+,} | salário médio=R$ {r[3]:,.2f}")
-    print("\nTop 5 CBOs por volume de admissões:")
+    print("\nTop 5 CBOs por volume de admissões acumulado:")
     for r in top_cbos:
-        print(f"  - CBO {r[0]}: adm={r[1]:,} | saldo={r[2]:+,} | salário médio=R$ {r[3]:,.2f}")
+        print(f"  - {r[0]} ({r[1]}): adm={r[2]:,} | saldo={r[3]:+,} | salário médio=R$ {r[4]:,.2f}")
 
 
 def build_dim_cbo_cte() -> str:

@@ -1,6 +1,5 @@
 -- Gold: indicadores mensais por Ocupação CBO 2002 (6 dígitos, janela oficial de 12 meses)
 -- Quando bronze/dim_cbo_2002/dados.parquet estiver disponível, traz automaticamente a descrição da ocupação.
--- Parâmetros substituídos por scripts/processar_gold.py: {silver_glob}, {dim_cbo_cte}
 
 WITH dim_cbo AS (
 {dim_cbo_cte}

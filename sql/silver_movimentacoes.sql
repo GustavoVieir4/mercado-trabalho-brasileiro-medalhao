@@ -80,7 +80,8 @@ dim_cnae_secao AS (
         ('R', 'Artes, cultura, esporte e recreação',                                         'Serviços'),
         ('S', 'Outras atividades de serviços',                                               'Serviços'),
         ('T', 'Serviços domésticos',                                                         'Serviços'),
-        ('U', 'Organismos internacionais e outras instituições extraterritoriais',           'Serviços')
+        ('U', 'Organismos internacionais e outras instituições extraterritoriais',           'Serviços'),
+        ('Z', 'Não identificado',                                                            'Não identificado')
     ) AS t(cnae_2_secao, descricao_cnae_secao, grande_setor)
 ),
 

@@ -111,7 +111,7 @@ def collect_metrics(parquet_path: Path, ano: int, mes: int) -> dict:
                 SUM(saldo_ajustado) FILTER (WHERE dentro_janela_12m) AS saldo_ajustado_12m,
                 SUM(saldo_ajustado) FILTER (WHERE origem_tabela = 'movimentacao') AS saldo_sem_ajuste,
                 COUNT(*) FILTER (WHERE LENGTH(cbo_2002) <> 6 OR cbo_2002 IS NULL) AS cbo_invalido,
-                COUNT(*) FILTER (WHERE grande_setor = 'Não identificado') AS setor_nao_identificado,
+                COUNT(*) FILTER (WHERE grande_setor = 'Não identificado' AND COALESCE(cnae_2_secao, '') <> 'Z') AS setor_nao_identificado,
                 COUNT(*) FILTER (WHERE descricao_tipo_movimentacao = 'Não identificado') AS tipo_mov_nao_identificado,
                 COUNT(*) FILTER (WHERE sigla_uf = 'UF não identificada') AS uf_nao_identificada_total,
                 COUNT(*) FILTER (WHERE sigla_uf = 'UF não identificada' AND origem_tabela = 'movimentacao') AS uf_nao_identificada_mov,

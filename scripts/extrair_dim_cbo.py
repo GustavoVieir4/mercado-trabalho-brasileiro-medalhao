@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import shutil
+import ssl
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
+import certifi
 import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -35,6 +38,22 @@ ARROW_TYPES = {
     "BOOL": pa.bool_(),
 }
 LOG = logging.getLogger("dim_cbo")
+
+
+def configure_windows_ca_bundle() -> None:
+    """Inclui certificados confiáveis do Windows (útil em redes corporativas com proxy HTTPS)."""
+    if os.name != "nt" or os.environ.get("REQUESTS_CA_BUNDLE"):
+        return
+    bundle_path = ROOT / ".gcloud-config" / "windows-ca-bundle.pem"
+    bundle_path.parent.mkdir(parents=True, exist_ok=True)
+    parts = [Path(certifi.where()).read_text(encoding="utf-8")]
+    for store in ("ROOT", "CA"):
+        for cert_bytes, encoding, _ in ssl.enum_certificates(store):
+            if encoding == "x509_asn":
+                parts.append(ssl.DER_cert_to_PEM_cert(cert_bytes))
+    bundle_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+    os.environ["REQUESTS_CA_BUNDLE"] = str(bundle_path)
+    os.environ["SSL_CERT_FILE"] = str(bundle_path)
 
 
 def parse_args() -> argparse.Namespace:
@@ -178,6 +197,7 @@ def run(args: argparse.Namespace) -> None:
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    configure_windows_ca_bundle()
     args = parse_args()
     try:
         run(args)
