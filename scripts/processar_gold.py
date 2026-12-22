@@ -13,6 +13,7 @@ from pathlib import Path
 import duckdb
 
 ROOT = Path(__file__).resolve().parent.parent
+BRONZE_DIM_CBO = ROOT / "bronze" / "dim_cbo_2002" / "dados.parquet"
 SILVER_DIR = ROOT / "silver" / "movimentacoes"
 GOLD_DIR = ROOT / "gold"
 SQL_GOLD_DIR = ROOT / "sql" / "gold"
@@ -186,10 +187,23 @@ def print_highlights(gold_dir: Path) -> None:
         print(f"  - CBO {r[0]}: adm={r[1]:,} | saldo={r[2]:+,} | salário médio=R$ {r[3]:,.2f}")
 
 
+def build_dim_cbo_cte() -> str:
+    if BRONZE_DIM_CBO.is_file():
+        return (
+            "    SELECT\n"
+            "        LPAD(TRIM(CAST(cbo_2002 AS VARCHAR)), 6, '0') AS cbo_2002,\n"
+            "        ANY_VALUE(TRIM(CAST(descricao AS VARCHAR)))   AS descricao_cbo\n"
+            f"    FROM read_parquet('{BRONZE_DIM_CBO.as_posix()}', hive_partitioning=False)\n"
+            "    GROUP BY 1"
+        )
+    return "    SELECT CAST(NULL AS VARCHAR) AS cbo_2002, CAST(NULL AS VARCHAR) AS descricao_cbo WHERE FALSE"
+
+
 def process_gold() -> int:
     silver_files = discover_silver_files()
     silver_glob = silver_glob_pattern()
     silver_ref = silver_reference_totals(silver_glob)
+    dim_cbo_cte = build_dim_cbo_cte()
 
     resultados: dict[str, dict] = {}
     erros_gerais: list[str] = []
@@ -199,7 +213,12 @@ def process_gold() -> int:
         if not sql_path.is_file():
             raise FileNotFoundError(f"SQL da Gold não encontrado: {sql_path}")
 
-        query = sql_path.read_text(encoding="utf-8").format(silver_glob=silver_glob).strip().rstrip(";")
+        query = (
+            sql_path.read_text(encoding="utf-8")
+            .format(silver_glob=silver_glob, dim_cbo_cte=dim_cbo_cte)
+            .strip()
+            .rstrip(";")
+        )
         destino = GOLD_DIR / table
         tmp_dir = GOLD_DIR / f".tmp_{table}_{uuid.uuid4().hex[:8]}"
         tmp_dir.mkdir(parents=True, exist_ok=False)

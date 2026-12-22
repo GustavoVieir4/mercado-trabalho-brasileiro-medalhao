@@ -175,3 +175,24 @@ Todas as tabelas salvam `soma_salario_admissao` e `admissoes_salario_valido` (nu
 .\.venv\Scripts\python.exe scripts\processar_gold.py
 .\.venv\Scripts\python.exe scripts\processar_gold.py --validar
 ```
+
+## Escalar para mais competências (2022–2025) e tabela de nomes CBO
+
+O script `scripts/extrair_bronze.py` suporta tanto um mês específico quanto intervalos entre janeiro de 2022 e dezembro de 2025, mantendo o teto de 10 GiB por consulta e a verificação de faturamento desativado no Sandbox:
+
+```bat
+.\.venv\Scripts\python.exe scripts\extrair_bronze.py --ano 2022 --mes-inicio 2 --mes-fim 12 --max-bytes-billed 10737418240 --autorizar-sem-estimativa
+```
+
+Para traduzir os códigos `cbo_2002` na tabela `gold/cbo_mensal`, baixe uma única vez o diretório oficial de ocupações (menos de 1 MiB):
+
+```bat
+.\.venv\Scripts\python.exe scripts\extrair_dim_cbo.py
+```
+
+Depois de baixar novas competências na Bronze, execute o orquestrador local para processar as partições pendentes da Silver e atualizar todas as tabelas Gold reconciliadas em uma única chamada:
+
+```bat
+.\.venv\Scripts\python.exe scripts\executar_pipeline.py
+.\.venv\Scripts\python.exe scripts\executar_pipeline.py --validar
+```
