@@ -2,7 +2,7 @@
 
 Projeto de portfólio de Engenharia de Dados, Análise de Dados e Business Intelligence sobre o emprego formal brasileiro.
 
-**Status:** piloto Bronze e camada Silver de janeiro de 2022 implementados, validados com DuckDB e reconciliados com o MTE.
+**Status:** piloto completo da arquitetura Medalhão (Bronze, Silver e Gold) para janeiro de 2022 implementado, validado com DuckDB e reconciliado com o MTE.
 
 ## Objetivo
 
@@ -42,8 +42,8 @@ BigQuery · SQL · Python · DuckDB · Parquet · Power BI · Git/GitHub
 - [ ] Validar documentação, cobertura e configuração de acesso ao BigQuery.
 - [x] Implementar a Bronze e validar o piloto de janeiro de 2022.
 - [x] Implementar camada Silver e validar o piloto de janeiro de 2022.
-- [ ] Expandir Bronze/Silver para o período completo (2022–2025) após confirmar cobertura e cota.
-- [ ] Implementar camada Gold e reconciliar os indicadores.
+- [x] Implementar camada Gold e reconciliar os indicadores do piloto de janeiro de 2022.
+- [ ] Expandir Bronze/Silver/Gold para o período completo (2022–2025) após confirmar cobertura e cota.
 - [ ] Automatizar e testar o pipeline.
 - [ ] Construir e publicar o dashboard.
 
@@ -154,3 +154,24 @@ A camada Silver lê os três Parquets locais da Bronze (`movimentacao`, `fora_pr
 
 - A projeção atual da Bronze não inclui `indicador_trabalho_intermitente`; por isso, o filtro salarial aplica a faixa oficial de 0,3 a 150 salários mínimos do MTE, mas ainda não exclui vínculos intermitentes.
 - A tradução nominal das ocupações (`cbo_2002`) e municípios (`id_municipio`) será integrada como tabelas auxiliares de dimensão a partir dos diretórios da Base dos Dados.
+
+## Metodologia da Gold
+
+A camada Gold lê automaticamente todas as partições disponíveis em `silver/movimentacoes/*/*/dados.parquet` via DuckDB ([scripts/processar_gold.py](scripts/processar_gold.py) e `sql/gold/*.sql`) e gera cinco tabelas agregadas em `gold/<tabela>/dados.parquet` prontas para consumo no Power BI, usando a janela oficial de 12 meses do MTE (`dentro_janela_12m = TRUE`) como padrão:
+
+| Tabela Gold | Grão | Linhas (piloto jan/2022) | Tamanho (bytes) |
+| --- | --- | ---: | ---: |
+| `resumo_mensal` | Competência (inclui auditoria sem ajuste, 12m e total) | 1 | 1.980 |
+| `uf_mensal` | Competência × UF/Região (preserva `UF não identificada`) | 28 | 3.885 |
+| `setor_mensal` | Competência × Grande Setor × Seção CNAE | 21 | 4.047 |
+| `uf_setor_mensal` | Competência × UF × Grande Setor | 140 | 6.411 |
+| `cbo_mensal` | Competência × CBO 2002 (6 dígitos) | 2.477 | 41.231 |
+
+Todas as tabelas salvam `soma_salario_admissao` e `admissoes_salario_valido` (numerador e denominador) para garantir **média salarial ponderada exata** em qualquer filtro do Power BI (`DIVIDE(SUM(soma_salario_admissao), SUM(admissoes_salario_valido))`), evitando erro de média de médias. Na validação, cada tabela Gold é reconciliada contra a Silver em admissões, desligamentos, saldo, quantidade de salários válidos e soma salarial.
+
+### Executar e validar a camada Gold
+
+```bat
+.\.venv\Scripts\python.exe scripts\processar_gold.py
+.\.venv\Scripts\python.exe scripts\processar_gold.py --validar
+```
