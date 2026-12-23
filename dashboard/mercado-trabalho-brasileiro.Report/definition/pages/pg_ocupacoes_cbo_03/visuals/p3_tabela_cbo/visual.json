@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
+  "name": "p3_tabela_cbo",
+  "position": {
+    "x": 16,
+    "y": 404,
+    "z": 5000,
+    "height": 302,
+    "width": 1248,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_cbo_mensal"
+                    }
+                  },
+                  "Property": "cbo_2002"
+                }
+              },
+              "queryRef": "gold_cbo_mensal.cbo_2002",
+              "nativeQueryRef": "cbo_2002"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_cbo_mensal"
+                    }
+                  },
+                  "Property": "descricao_cbo"
+                }
+              },
+              "queryRef": "gold_cbo_mensal.descricao_cbo",
+              "nativeQueryRef": "descricao_cbo"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Admissões (CBO)"
+                }
+              },
+              "queryRef": "_Medidas.Admissões (CBO)",
+              "nativeQueryRef": "Admissões (CBO)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Desligamentos (CBO)"
+                }
+              },
+              "queryRef": "_Medidas.Desligamentos (CBO)",
+              "nativeQueryRef": "Desligamentos (CBO)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Saldo (CBO)"
+                }
+              },
+              "queryRef": "_Medidas.Saldo (CBO)",
+              "nativeQueryRef": "Saldo (CBO)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Salário Médio (CBO)"
+                }
+              },
+              "queryRef": "_Medidas.Salário Médio (CBO)",
+              "nativeQueryRef": "Salário Médio (CBO)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Detalhamento Completo por Ocupação (CBO 2002 — todas as profissões)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
+  "name": "p4_tabela_audit",
+  "position": {
+    "x": 16,
+    "y": 456,
+    "z": 5000,
+    "height": 250,
+    "width": 724,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DIM_CALENDARIO"
+                    }
+                  },
+                  "Property": "Ano"
+                }
+              },
+              "queryRef": "DIM_CALENDARIO.Ano",
+              "nativeQueryRef": "Ano"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DIM_CALENDARIO"
+                    }
+                  },
+                  "Property": "MesAno"
+                }
+              },
+              "queryRef": "DIM_CALENDARIO.MesAno",
+              "nativeQueryRef": "MesAno"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Saldo Sem Ajuste (MOV)"
+                }
+              },
+              "queryRef": "_Medidas.Saldo Sem Ajuste (MOV)",
+              "nativeQueryRef": "Saldo Sem Ajuste (MOV)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Saldo de Empregos"
+                }
+              },
+              "queryRef": "_Medidas.Saldo de Empregos",
+              "nativeQueryRef": "Saldo de Empregos"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Impacto dos Ajustes (12m)"
+                }
+              },
+              "queryRef": "_Medidas.Impacto dos Ajustes (12m)",
+              "nativeQueryRef": "Impacto dos Ajustes (12m)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Saldo Ajustado Total"
+                }
+              },
+              "queryRef": "_Medidas.Saldo Ajustado Total",
+              "nativeQueryRef": "Saldo Ajustado Total"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Auditoria Mensal de Reconciliação'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

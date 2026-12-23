@@ -1,0 +1,130 @@
+table gold_uf_setor_mensal
+	lineageTag: bf035c0c-1633-43a5-b8a4-d713b5947eba
+
+	column ano_competencia
+		dataType: int64
+		formatString: 0
+		lineageTag: 810e842c-cc20-427c-b912-92404a2f1589
+		summarizeBy: sum
+		sourceColumn: ano_competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes_competencia
+		dataType: int64
+		formatString: 0
+		lineageTag: 4117a1ee-df33-4be9-8217-7cc8a7e5d380
+		summarizeBy: sum
+		sourceColumn: mes_competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d1a03fd0-fe81-42db-b6bf-89079d8d645e
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column sigla_uf
+		dataType: string
+		lineageTag: cc0e28f1-512e-412a-907f-fbe52ec37b8e
+		summarizeBy: none
+		sourceColumn: sigla_uf
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_uf
+		dataType: string
+		lineageTag: 8887eaaa-17f3-4dce-8ada-b2f18bf17283
+		summarizeBy: none
+		sourceColumn: nome_uf
+
+		annotation SummarizationSetBy = Automatic
+
+	column regiao
+		dataType: string
+		lineageTag: 07b41e29-ce5d-4b23-b30e-9d39fd86c489
+		summarizeBy: none
+		sourceColumn: regiao
+
+		annotation SummarizationSetBy = Automatic
+
+	column grande_setor
+		dataType: string
+		lineageTag: da0d08e2-e995-4a6e-9e56-d142687c11cd
+		summarizeBy: none
+		sourceColumn: grande_setor
+
+		annotation SummarizationSetBy = Automatic
+
+	column admissoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 24d00d7e-d69f-4977-8a9b-d05baf83fb01
+		summarizeBy: sum
+		sourceColumn: admissoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column desligamentos
+		dataType: int64
+		formatString: 0
+		lineageTag: ccf4b6af-59a4-49c2-a951-d5d1a0057a5d
+		summarizeBy: sum
+		sourceColumn: desligamentos
+
+		annotation SummarizationSetBy = Automatic
+
+	column saldo
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a8150be-26e7-4b80-89f8-fe28b5f56431
+		summarizeBy: sum
+		sourceColumn: saldo
+
+		annotation SummarizationSetBy = Automatic
+
+	column admissoes_salario_valido
+		dataType: int64
+		formatString: 0
+		lineageTag: 167dbd91-8b78-49c9-940d-712756718871
+		summarizeBy: sum
+		sourceColumn: admissoes_salario_valido
+
+		annotation SummarizationSetBy = Automatic
+
+	column soma_salario_admissao
+		dataType: double
+		lineageTag: 1c3a3841-8863-4f6f-bc36-52972a3b3c5d
+		summarizeBy: sum
+		sourceColumn: soma_salario_admissao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column salario_medio_admissao
+		dataType: double
+		lineageTag: 1d327499-6f8c-48b3-a07b-78db441780a4
+		summarizeBy: sum
+		sourceColumn: salario_medio_admissao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition gold_uf_setor_mensal = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents("C:\Users\gustavo.alves\Desktop\Projeto\mercado-trabalho-brasileiro-medalhao\gold\uf_setor_mensal\dados.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

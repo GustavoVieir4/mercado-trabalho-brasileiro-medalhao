@@ -1,0 +1,132 @@
+table gold_setor_mensal
+	lineageTag: 2d31c7b0-d5f3-4fea-bb4f-450bfaf8c611
+
+	column ano_competencia
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d683d0a-9e1e-4690-b781-1290cfb549cd
+		summarizeBy: sum
+		sourceColumn: ano_competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes_competencia
+		dataType: int64
+		formatString: 0
+		lineageTag: 311260be-2c46-45e7-956e-103104ec36a3
+		summarizeBy: sum
+		sourceColumn: mes_competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a5d9f081-7e4a-495f-ad89-6c00019422ff
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column grande_setor
+		dataType: string
+		lineageTag: ee438980-5c34-45d4-ad1a-74b3b970776e
+		summarizeBy: none
+		sourceColumn: grande_setor
+
+		annotation SummarizationSetBy = Automatic
+
+	column cnae_2_secao
+		dataType: string
+		lineageTag: c95b96b1-3060-4c58-9980-44dbb7fa5233
+		summarizeBy: none
+		sourceColumn: cnae_2_secao
+
+		annotation SummarizationSetBy = Automatic
+
+	column descricao_cnae_secao
+		dataType: string
+		lineageTag: 039cc03a-d322-4aca-9a73-49dacb28cf4c
+		summarizeBy: none
+		sourceColumn: descricao_cnae_secao
+
+		annotation SummarizationSetBy = Automatic
+
+	column admissoes
+		dataType: int64
+		formatString: 0
+		lineageTag: e70383aa-a0e8-4b62-8a01-5f7eca8d83f6
+		summarizeBy: sum
+		sourceColumn: admissoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column desligamentos
+		dataType: int64
+		formatString: 0
+		lineageTag: 074e90fa-8265-4771-b652-1f2b4bc6a470
+		summarizeBy: sum
+		sourceColumn: desligamentos
+
+		annotation SummarizationSetBy = Automatic
+
+	column saldo
+		dataType: int64
+		formatString: 0
+		lineageTag: ddbfbf25-481c-4cdf-8893-bce940d4d915
+		summarizeBy: sum
+		sourceColumn: saldo
+
+		annotation SummarizationSetBy = Automatic
+
+	column admissoes_salario_valido
+		dataType: int64
+		formatString: 0
+		lineageTag: f75d036d-92b9-4c67-a0a3-6a4cb982f5a5
+		summarizeBy: sum
+		sourceColumn: admissoes_salario_valido
+
+		annotation SummarizationSetBy = Automatic
+
+	column soma_salario_admissao
+		dataType: double
+		lineageTag: d45155d1-1443-4d9a-a0df-3e284a64c731
+		summarizeBy: sum
+		sourceColumn: soma_salario_admissao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column salario_medio_admissao
+		dataType: double
+		lineageTag: 82f36f1d-7981-472d-99eb-12a43b8cd64c
+		summarizeBy: sum
+		sourceColumn: salario_medio_admissao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column salario_mediano_admissao
+		dataType: double
+		lineageTag: 380d8e7e-ac5c-44f9-8dc0-5a066d98cc50
+		summarizeBy: sum
+		sourceColumn: salario_mediano_admissao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition gold_setor_mensal = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents("C:\Users\gustavo.alves\Desktop\Projeto\mercado-trabalho-brasileiro-medalhao\gold\setor_mensal\dados.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

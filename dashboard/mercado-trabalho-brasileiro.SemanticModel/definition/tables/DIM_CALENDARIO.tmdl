@@ -1,0 +1,92 @@
+table DIM_CALENDARIO
+	lineageTag: 22222222-2222-4222-8222-222222222201
+	dataCategory: Time
+
+	column Competencia
+		dataType: dateTime
+		isKey
+		formatString: mmm/yyyy
+		lineageTag: 22222222-2222-4222-8222-222222222202
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Competencia]
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 22222222-2222-4222-8222-222222222203
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano]
+
+	column MesNum
+		dataType: int64
+		formatString: 0
+		lineageTag: 22222222-2222-4222-8222-222222222204
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesNum]
+
+	column MesAbrev
+		dataType: string
+		lineageTag: 22222222-2222-4222-8222-222222222205
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesAbrev]
+		sortByColumn: MesNum
+
+	column AnoMesNum
+		dataType: int64
+		formatString: 0
+		lineageTag: 22222222-2222-4222-8222-222222222206
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AnoMesNum]
+
+	column MesAno
+		dataType: string
+		lineageTag: 22222222-2222-4222-8222-222222222207
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesAno]
+		sortByColumn: AnoMesNum
+
+	column Trimestre
+		dataType: string
+		lineageTag: 22222222-2222-4222-8222-222222222208
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+	partition DIM_CALENDARIO = calculated
+		mode: import
+		source =
+				VAR DatasMensais =
+				    FILTER (
+				        CALENDAR ( DATE ( 2022, 1, 1 ), DATE ( 2025, 12, 31 ) ),
+				        DAY ( [Date] ) = 1
+				    )
+				RETURN
+				SELECTCOLUMNS (
+				    DatasMensais,
+				    "Competencia", [Date],
+				    "Ano", YEAR ( [Date] ),
+				    "MesNum", MONTH ( [Date] ),
+				    "MesAbrev", SWITCH (
+				        MONTH ( [Date] ),
+				        1, "Jan", 2, "Fev", 3, "Mar", 4, "Abr",
+				        5, "Mai", 6, "Jun", 7, "Jul", 8, "Ago",
+				        9, "Set", 10, "Out", 11, "Nov", 12, "Dez"
+				    ),
+				    "AnoMesNum", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				    "MesAno", SWITCH (
+				        MONTH ( [Date] ),
+				        1, "Jan", 2, "Fev", 3, "Mar", 4, "Abr",
+				        5, "Mai", 6, "Jun", 7, "Jul", 8, "Ago",
+				        9, "Set", 10, "Out", 11, "Nov", 12, "Dez"
+				    ) & "/" & RIGHT ( YEAR ( [Date] ), 2 ),
+				    "Trimestre", "T" & QUARTER ( [Date] ) & " " & YEAR ( [Date] )
+				)
+

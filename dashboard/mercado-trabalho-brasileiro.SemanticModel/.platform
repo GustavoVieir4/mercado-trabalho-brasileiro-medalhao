@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "mercado-trabalho-brasileiro"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "3cdcd072-f764-45f0-9c3e-3f71f8483ee0"
+  }
+}

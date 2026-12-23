@@ -1,0 +1,15 @@
+table DIM_SETOR
+	lineageTag: 44444444-4444-4444-8444-444444444401
+
+	column grande_setor
+		dataType: string
+		isKey
+		lineageTag: 44444444-4444-4444-8444-444444444402
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: gold_uf_setor_mensal[grande_setor]
+
+	partition DIM_SETOR = calculated
+		mode: import
+		source = DISTINCT ( gold_uf_setor_mensal[grande_setor] )
+

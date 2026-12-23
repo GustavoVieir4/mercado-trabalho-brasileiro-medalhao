@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "mercado-trabalho-brasileiro"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dd00fde9-6987-4843-bf05-fca6e1fd1e08"
+  }
+}

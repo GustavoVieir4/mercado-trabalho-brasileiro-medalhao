@@ -1,0 +1,149 @@
+table _Medidas
+	lineageTag: 55555555-5555-4555-8555-555555555501
+
+	measure Admissões = SUM ( gold_uf_setor_mensal[admissoes] )
+		formatString: #,0
+		displayFolder: 01. Principais (UF x Setor)
+		lineageTag: 55555555-5555-4555-8555-555555555510
+
+	measure Desligamentos = SUM ( gold_uf_setor_mensal[desligamentos] )
+		formatString: #,0
+		displayFolder: 01. Principais (UF x Setor)
+		lineageTag: 55555555-5555-4555-8555-555555555511
+
+	measure 'Saldo de Empregos' = SUM ( gold_uf_setor_mensal[saldo] )
+		formatString: +#,0;-#,0;0
+		displayFolder: 01. Principais (UF x Setor)
+		lineageTag: 55555555-5555-4555-8555-555555555512
+
+	measure 'Salário Médio de Admissão' =
+			DIVIDE (
+			    SUM ( gold_uf_setor_mensal[soma_salario_admissao] ),
+			    SUM ( gold_uf_setor_mensal[admissoes_salario_valido] )
+			)
+		formatString: "R$" #,0.00
+		displayFolder: 01. Principais (UF x Setor)
+		lineageTag: 55555555-5555-4555-8555-555555555513
+
+	measure 'Saldo Acumulado' =
+			VAR DataMaxima = MAX ( DIM_CALENDARIO[Competencia] )
+			RETURN
+			CALCULATE (
+			    [Saldo de Empregos],
+			    FILTER (
+			        ALLSELECTED ( DIM_CALENDARIO[Competencia] ),
+			        DIM_CALENDARIO[Competencia] <= DataMaxima
+			    )
+			)
+		formatString: +#,0;-#,0;0
+		displayFolder: 01. Principais (UF x Setor)
+		lineageTag: 55555555-5555-4555-8555-555555555514
+
+	measure 'Saldo Ano Anterior' =
+			CALCULATE (
+			    [Saldo de Empregos],
+			    DATEADD ( DIM_CALENDARIO[Competencia], -1, YEAR )
+			)
+		formatString: +#,0;-#,0;0
+		displayFolder: 01. Principais (UF x Setor)
+		lineageTag: 55555555-5555-4555-8555-555555555515
+
+	measure 'Variação Saldo YoY (%)' =
+			VAR Atual = [Saldo de Empregos]
+			VAR Anterior = [Saldo Ano Anterior]
+			RETURN
+			IF (
+			    NOT ISBLANK ( Anterior ) && Anterior <> 0,
+			    DIVIDE ( Atual - Anterior, ABS ( Anterior ) )
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 01. Principais (UF x Setor)
+		lineageTag: 55555555-5555-4555-8555-555555555516
+
+	measure 'Cor Saldo' = IF ( [Saldo de Empregos] >= 0, "#1E8E5A", "#D64545" )
+		displayFolder: 01. Principais (UF x Setor)
+		lineageTag: 55555555-5555-4555-8555-555555555517
+
+	measure 'Admissões (Setor CNAE)' = SUM ( gold_setor_mensal[admissoes] )
+		formatString: #,0
+		displayFolder: 02. Detalhe Setor (CNAE)
+		lineageTag: 55555555-5555-4555-8555-555555555520
+
+	measure 'Saldo (Setor CNAE)' = SUM ( gold_setor_mensal[saldo] )
+		formatString: +#,0;-#,0;0
+		displayFolder: 02. Detalhe Setor (CNAE)
+		lineageTag: 55555555-5555-4555-8555-555555555521
+
+	measure 'Salário Médio (Setor CNAE)' =
+			DIVIDE (
+			    SUM ( gold_setor_mensal[soma_salario_admissao] ),
+			    SUM ( gold_setor_mensal[admissoes_salario_valido] )
+			)
+		formatString: "R$" #,0.00
+		displayFolder: 02. Detalhe Setor (CNAE)
+		lineageTag: 55555555-5555-4555-8555-555555555522
+
+	measure 'Admissões (CBO)' = SUM ( gold_cbo_mensal[admissoes] )
+		formatString: #,0
+		displayFolder: 03. Ocupações (CBO)
+		lineageTag: 55555555-5555-4555-8555-555555555530
+
+	measure 'Desligamentos (CBO)' = SUM ( gold_cbo_mensal[desligamentos] )
+		formatString: #,0
+		displayFolder: 03. Ocupações (CBO)
+		lineageTag: 55555555-5555-4555-8555-555555555531
+
+	measure 'Saldo (CBO)' = SUM ( gold_cbo_mensal[saldo] )
+		formatString: +#,0;-#,0;0
+		displayFolder: 03. Ocupações (CBO)
+		lineageTag: 55555555-5555-4555-8555-555555555532
+
+	measure 'Salário Médio (CBO)' =
+			DIVIDE (
+			    SUM ( gold_cbo_mensal[soma_salario_admissao] ),
+			    SUM ( gold_cbo_mensal[admissoes_salario_valido] )
+			)
+		formatString: "R$" #,0.00
+		displayFolder: 03. Ocupações (CBO)
+		lineageTag: 55555555-5555-4555-8555-555555555533
+
+	measure 'Salário Médio (CBO >= 1.000 Adm)' =
+			IF (
+			    [Admissões (CBO)] >= 1000,
+			    [Salário Médio (CBO)]
+			)
+		formatString: "R$" #,0.00
+		displayFolder: 03. Ocupações (CBO)
+		lineageTag: 55555555-5555-4555-8555-555555555534
+
+	measure 'Saldo Sem Ajuste (MOV)' = SUM ( gold_resumo_mensal[saldo_sem_ajuste] )
+		formatString: +#,0;-#,0;0
+		displayFolder: 04. Auditoria (Brasil)
+		lineageTag: 55555555-5555-4555-8555-555555555540
+
+	measure 'Saldo Ajustado Total' = SUM ( gold_resumo_mensal[saldo_ajustado_total] )
+		formatString: +#,0;-#,0;0
+		displayFolder: 04. Auditoria (Brasil)
+		lineageTag: 55555555-5555-4555-8555-555555555541
+
+	measure 'Impacto dos Ajustes (12m)' = SUM ( gold_resumo_mensal[saldo] ) - [Saldo Sem Ajuste (MOV)]
+		formatString: +#,0;-#,0;0
+		displayFolder: 04. Auditoria (Brasil)
+		lineageTag: 55555555-5555-4555-8555-555555555542
+
+	measure 'Cor Saldo CNAE' = IF ( [Saldo (Setor CNAE)] >= 0, "#1E8E5A", "#D64545" )
+		displayFolder: 02. Detalhe Setor (CNAE)
+		lineageTag: 55555555-5555-4555-8555-555555555523
+
+	column Value
+		dataType: int64
+		isHidden
+		lineageTag: 55555555-5555-4555-8555-555555555502
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition _Medidas = calculated
+		mode: import
+		source = { 0 }
+

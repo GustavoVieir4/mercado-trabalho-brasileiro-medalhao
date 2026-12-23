@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
+  "name": "p2_tabela_uf_setor",
+  "position": {
+    "x": 644,
+    "y": 404,
+    "z": 5000,
+    "height": 302,
+    "width": 620,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DIM_UF"
+                    }
+                  },
+                  "Property": "sigla_uf"
+                }
+              },
+              "queryRef": "DIM_UF.sigla_uf",
+              "nativeQueryRef": "sigla_uf"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DIM_SETOR"
+                    }
+                  },
+                  "Property": "grande_setor"
+                }
+              },
+              "queryRef": "DIM_SETOR.grande_setor",
+              "nativeQueryRef": "grande_setor"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Admissões"
+                }
+              },
+              "queryRef": "_Medidas.Admissões",
+              "nativeQueryRef": "Admissões"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Desligamentos"
+                }
+              },
+              "queryRef": "_Medidas.Desligamentos",
+              "nativeQueryRef": "Desligamentos"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Saldo de Empregos"
+                }
+              },
+              "queryRef": "_Medidas.Saldo de Empregos",
+              "nativeQueryRef": "Saldo de Empregos"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Salário Médio de Admissão"
+                }
+              },
+              "queryRef": "_Medidas.Salário Médio de Admissão",
+              "nativeQueryRef": "Salário Médio de Admissão"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Detalhamento UF × Grande Setor'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

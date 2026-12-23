@@ -1,0 +1,36 @@
+relationship 11111111-1111-4111-8111-111111111101
+	fromColumn: gold_resumo_mensal.competencia
+	toColumn: DIM_CALENDARIO.Competencia
+
+relationship 11111111-1111-4111-8111-111111111102
+	fromColumn: gold_uf_mensal.competencia
+	toColumn: DIM_CALENDARIO.Competencia
+
+relationship 11111111-1111-4111-8111-111111111103
+	fromColumn: gold_setor_mensal.competencia
+	toColumn: DIM_CALENDARIO.Competencia
+
+relationship 11111111-1111-4111-8111-111111111104
+	fromColumn: gold_uf_setor_mensal.competencia
+	toColumn: DIM_CALENDARIO.Competencia
+
+relationship 11111111-1111-4111-8111-111111111105
+	fromColumn: gold_cbo_mensal.competencia
+	toColumn: DIM_CALENDARIO.Competencia
+
+relationship 11111111-1111-4111-8111-111111111106
+	fromColumn: gold_uf_mensal.sigla_uf
+	toColumn: DIM_UF.sigla_uf
+
+relationship 11111111-1111-4111-8111-111111111107
+	fromColumn: gold_uf_setor_mensal.sigla_uf
+	toColumn: DIM_UF.sigla_uf
+
+relationship 11111111-1111-4111-8111-111111111108
+	fromColumn: gold_setor_mensal.grande_setor
+	toColumn: DIM_SETOR.grande_setor
+
+relationship 11111111-1111-4111-8111-111111111109
+	fromColumn: gold_uf_setor_mensal.grande_setor
+	toColumn: DIM_SETOR.grande_setor
+

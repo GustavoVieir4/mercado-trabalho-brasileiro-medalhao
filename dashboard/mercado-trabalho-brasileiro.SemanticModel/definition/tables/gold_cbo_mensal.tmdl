@@ -1,0 +1,114 @@
+table gold_cbo_mensal
+	lineageTag: 9dd6f6e5-8666-4b6c-a6c6-1b7820563b85
+
+	column ano_competencia
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c8b5025-f67c-4c39-b9ef-6d81e973a655
+		summarizeBy: sum
+		sourceColumn: ano_competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes_competencia
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f0b915a-026e-4da0-b4f3-ac5829157226
+		summarizeBy: sum
+		sourceColumn: mes_competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 23ee870e-b7d0-4704-b78d-6d4085ec6532
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cbo_2002
+		dataType: string
+		lineageTag: a1e0ab1b-1134-4369-a869-8fab0509d8dd
+		summarizeBy: none
+		sourceColumn: cbo_2002
+
+		annotation SummarizationSetBy = Automatic
+
+	column descricao_cbo
+		dataType: string
+		lineageTag: 99b3b53c-7901-4131-9f7a-d36e2b45ab8e
+		summarizeBy: none
+		sourceColumn: descricao_cbo
+
+		annotation SummarizationSetBy = Automatic
+
+	column admissoes
+		dataType: int64
+		formatString: 0
+		lineageTag: d22b66d5-f782-4b70-9684-315006fca7df
+		summarizeBy: sum
+		sourceColumn: admissoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column desligamentos
+		dataType: int64
+		formatString: 0
+		lineageTag: f034e320-61ed-4beb-97dd-eaaa80c2530c
+		summarizeBy: sum
+		sourceColumn: desligamentos
+
+		annotation SummarizationSetBy = Automatic
+
+	column saldo
+		dataType: int64
+		formatString: 0
+		lineageTag: 8624268d-c1bb-426a-8b8b-c6d0b5b87c56
+		summarizeBy: sum
+		sourceColumn: saldo
+
+		annotation SummarizationSetBy = Automatic
+
+	column admissoes_salario_valido
+		dataType: int64
+		formatString: 0
+		lineageTag: 26a4922d-f7fb-4dff-8037-c3b72cd7e5b6
+		summarizeBy: sum
+		sourceColumn: admissoes_salario_valido
+
+		annotation SummarizationSetBy = Automatic
+
+	column soma_salario_admissao
+		dataType: double
+		lineageTag: 9264ba2d-53d3-4493-b180-67d89bf96ec1
+		summarizeBy: sum
+		sourceColumn: soma_salario_admissao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column salario_medio_admissao
+		dataType: double
+		lineageTag: 49b19c10-bed9-457a-b26f-51a8899db7d3
+		summarizeBy: sum
+		sourceColumn: salario_medio_admissao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition gold_cbo_mensal = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents("C:\Users\gustavo.alves\Desktop\Projeto\mercado-trabalho-brasileiro-medalhao\gold\cbo_mensal\dados.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

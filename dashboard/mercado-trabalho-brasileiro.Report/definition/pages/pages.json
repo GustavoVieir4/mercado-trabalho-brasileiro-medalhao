@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "ddc06213d68800a38a54",
+    "pg_estados_setores_02",
+    "pg_ocupacoes_cbo_03",
+    "pg_metodologia_04"
+  ],
+  "activePageName": "ddc06213d68800a38a54"
+}

@@ -1,0 +1,35 @@
+table DIM_UF
+	lineageTag: 33333333-3333-4333-8333-333333333301
+
+	column sigla_uf
+		dataType: string
+		isKey
+		lineageTag: 33333333-3333-4333-8333-333333333302
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: gold_uf_mensal[sigla_uf]
+
+	column nome_uf
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-333333333303
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: gold_uf_mensal[nome_uf]
+
+	column regiao
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-333333333304
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: gold_uf_mensal[regiao]
+
+	partition DIM_UF = calculated
+		mode: import
+		source =
+				SUMMARIZE (
+				    gold_uf_mensal,
+				    gold_uf_mensal[sigla_uf],
+				    gold_uf_mensal[nome_uf],
+				    gold_uf_mensal[regiao]
+				)
+

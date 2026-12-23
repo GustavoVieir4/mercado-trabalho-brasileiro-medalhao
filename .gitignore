@@ -59,3 +59,7 @@ CAGED*.txt
 !/silver/.gitkeep
 /gold/*
 !/gold/.gitkeep
+
+# Cache e configurações locais do Power BI Project (PBIP)
+**/.pbi/cache.abf
+**/.pbi/localSettings.json

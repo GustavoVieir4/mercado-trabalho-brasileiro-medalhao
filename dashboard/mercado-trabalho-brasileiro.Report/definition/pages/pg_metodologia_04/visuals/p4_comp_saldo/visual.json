@@ -1,0 +1,92 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
+  "name": "p4_comp_saldo",
+  "position": {
+    "x": 16,
+    "y": 198,
+    "z": 4000,
+    "height": 248,
+    "width": 724,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DIM_CALENDARIO"
+                    }
+                  },
+                  "Property": "Competencia"
+                }
+              },
+              "queryRef": "DIM_CALENDARIO.Competencia",
+              "nativeQueryRef": "Competencia"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Saldo Sem Ajuste (MOV)"
+                }
+              },
+              "queryRef": "_Medidas.Saldo Sem Ajuste (MOV)",
+              "nativeQueryRef": "Saldo Sem Ajuste (MOV)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Saldo de Empregos"
+                }
+              },
+              "queryRef": "_Medidas.Saldo de Empregos",
+              "nativeQueryRef": "Saldo de Empregos"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Comparação Mensal: Sem Ajuste (MOV) vs. Ajustado 12m (MTE)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
